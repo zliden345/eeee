@@ -1,3 +1,4 @@
 {"entity.cloudmon.firerod":"Файерод","entity.cloudmon.akvan":"Акван","entity.cloudmon.mustafra":"Мустафра","entity.cloudmon.blitz":"Блиц",
 "entity.cloudmon.cloudball":"Клаудбол","item.cloudmon.cloudball":"Клаудбол",
-"category.cloudmon":"Клаудмоны","key.cloudmon.summon":"Призвать / отозвать клаудмона","key.cloudmon.menu":"Меню клаудмонов"}
+"category.cloudmon":"Клаудмоны","key.cloudmon.summon":"Призвать / отозвать клаудмона","key.cloudmon.menu":"Меню клаудмонов",
+"entity.cloudmon.ugolek":"Уголёк","entity.cloudmon.bul":"Буль","entity.cloudmon.snezhik":"Снежик","entity.cloudmon.kamnyuk":"Камнюк","key.cloudmon.hud":"Показать / скрыть команду"}

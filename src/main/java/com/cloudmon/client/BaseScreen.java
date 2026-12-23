@@ -38,6 +38,8 @@ abstract class BaseScreen extends Screen {
             case GRASS -> 0xFF66DD66;
             case ELECTRIC -> 0xFFFFDD33;
             case NORMAL -> 0xFFDDDDDD;
+            case ICE -> 0xFFAAEEFF;
+            case ROCK -> 0xFFBBAA88;
         };
     }
 

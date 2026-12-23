@@ -3,6 +3,7 @@ package com.cloudmon;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.entity.SpawnReason;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.NbtList;
 import net.minecraft.particle.*;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -15,13 +16,27 @@ import java.util.*;
 public final class Battles {
     private static final class Battle {
         CloudmonEntity wild, partner;
-        List<Species> team;
+        List<TeamState.Member> team;
         int[] hp;
-        int active, foeHp;
+        int active, foeHp, foeLevel, startMy, startFoe;
+        NbtList events = new NbtList();
         Species foe;
         boolean over, wasOut;
         final List<String> log = new ArrayList<>();
-        Species mine() { return team.get(active); }
+        TeamState.Member member() { return team.get(active); }
+        Species mine() { return member().species; }
+        int foeMax() { return TeamState.Member.maxHp(foe, foeLevel); }
+        void turn() { log.clear(); events = new NbtList(); startMy = hp[active]; startFoe = foeHp; }
+        void event(String type, boolean me, int element, boolean ok) {
+            NbtCompound c = new NbtCompound();
+            c.putString("type", type);
+            c.putBoolean("me", me);
+            c.putInt("element", element);
+            c.putBoolean("ok", ok);
+            c.putInt("my", hp[active]);
+            c.putInt("foe", foeHp);
+            events.add(c);
+        }
     }
 
     private static final Map<UUID, Battle> ACTIVE = new HashMap<>();
@@ -31,14 +46,17 @@ public final class Battles {
 
     public static void start(ServerPlayerEntity p, CloudmonEntity wild) {
         if (busy(p.getUuid()) || wild.inBattle) return;
-        List<Species> team = TeamState.get(p.server).team(p.getUuid());
+        List<TeamState.Member> team = TeamState.get(p.server).team(p.getUuid());
         if (team.isEmpty()) { Menus.open(p); return; }
         Battle b = new Battle();
         b.wild = wild;
         b.team = team;
-        b.hp = team.stream().mapToInt(s -> s.hp).toArray();
+        b.hp = team.stream().mapToInt(TeamState.Member::maxHp).toArray();
         b.foe = wild.species();
-        b.foeHp = b.foe.hp;
+        b.foeLevel = Math.max(2, Math.min(50, b.member().level + RNG.nextInt(4) - 2));
+        b.foeHp = b.foeMax();
+        b.startMy = b.hp[0];
+        b.startFoe = b.foeHp;
         b.wasOut = Companions.isOut(p.getUuid());
         Companions.recall(p.getUuid());
         wild.inBattle = true;
@@ -70,7 +88,11 @@ public final class Battles {
         if (b == null) return;
         NbtCompound data = new NbtCompound();
         data.putString("screen", "battle");
-        data.put("team", Menus.ids(b.team));
+        data.put("team", TeamState.write(b.team));
+        data.put("events", b.events);
+        data.putInt("startMy", b.startMy);
+        data.putInt("startFoe", b.startFoe);
+        data.putInt("foeLevel", b.foeLevel);
         data.putIntArray("hp", b.hp);
         data.putInt("active", b.active);
         data.putString("foe", b.foe.id);
@@ -83,7 +105,7 @@ public final class Battles {
 
     private static Battle current(ServerPlayerEntity p) {
         Battle b = ACTIVE.get(p.getUuid());
-        if (b != null) b.log.clear();
+        if (b != null) b.turn();
         return b;
     }
 
@@ -104,9 +126,10 @@ public final class Battles {
     public static void swap(ServerPlayerEntity p, int index) {
         Battle b = ACTIVE.get(p.getUuid());
         if (b == null || index < 0 || index >= b.team.size() || index == b.active || b.hp[index] <= 0) return;
-        b.log.clear();
+        b.turn();
         boolean fainted = b.hp[b.active] <= 0;
         b.active = index;
+        b.startMy = b.hp[index];
         spawnPartner(p, b);
         b.log.add("Вперёд, " + b.mine().title + "!");
         // Замена упавшего бойца не тратит ход.
@@ -122,7 +145,7 @@ public final class Battles {
             int slot = -1;
             for (int i = 0; i < inv.size(); i++)
                 if (inv.getStack(i).isOf(CloudmonMod.CLOUDBALL)) { slot = i; break; }
-            if (slot < 0) { b.log.clear(); b.log.add("Нет клаудболов!"); send(p); return; }
+            if (slot < 0) { b.turn(); b.log.add("Нет клаудболов!"); send(p); return; }
             inv.getStack(slot).decrement(1);
         }
         catchAttempt(p, b);
@@ -137,13 +160,16 @@ public final class Battles {
     }
 
     private static void catchAttempt(ServerPlayerEntity p, Battle b) {
-        b.log.clear();
+        b.turn();
         TeamState state = TeamState.get(p.server);
         if (b.team.size() >= 6) { b.log.add("Команда полна (6)."); send(p); return; }
         particles(p, b.wild, ParticleTypes.CLOUD);
-        double chance = 0.2 + 0.7 * (1.0 - (double) b.foeHp / b.foe.hp);
-        if (RNG.nextDouble() < chance) {
-            b.team.add(b.foe);
+        double chance = 0.2 + 0.7 * (1.0 - (double) b.foeHp / b.foeMax());
+        boolean ok = RNG.nextDouble() < chance;
+        b.event("ball", true, 0, ok);
+        if (ok) {
+            reward(p, b, b.foeLevel * 4);
+            b.team.add(new TeamState.Member(b.foe, b.foeLevel));
             state.markDirty();
             b.hp = Arrays.copyOf(b.hp, b.team.size());
             b.hp[b.hp.length - 1] = b.foeHp;
@@ -160,6 +186,17 @@ public final class Battles {
         }
     }
 
+    private static void reward(ServerPlayerEntity p, Battle b, int xp) {
+        TeamState.Member m = b.member();
+        int before = m.maxHp();
+        if (m.addXp(xp)) {
+            b.hp[b.active] += m.maxHp() - before;
+            b.log.add(m.species.title + " достиг уровня " + m.level + "!");
+            particles(p, b.partner, ParticleTypes.TOTEM_OF_UNDYING);
+        } else b.log.add(m.species.title + " получил " + xp + " опыта.");
+        TeamState.get(p.server).markDirty();
+    }
+
     public static void run(ServerPlayerEntity p) {
         Battle b = current(p);
         if (b == null) return;
@@ -172,6 +209,7 @@ public final class Battles {
     private static void finishTurn(ServerPlayerEntity p, Battle b) {
         if (b.foeHp <= 0) {
             b.log.add("Победа! " + b.foe.title + " повержен.");
+            reward(p, b, b.foeLevel * 8);
             sound(p, SoundEvents.ENTITY_PLAYER_LEVELUP);
             b.wild.discard();
             b.over = true;
@@ -185,7 +223,7 @@ public final class Battles {
 
     private static Move foeMove(Battle b) {
         List<Move> options = new ArrayList<>(b.foe.moves);
-        if (b.foeHp > b.foe.hp / 2) options.removeIf(m -> m.heal() > 0);
+        if (b.foeHp > b.foeMax() / 2) options.removeIf(m -> m.heal() > 0);
         return options.get(RNG.nextInt(options.size()));
     }
 
@@ -193,25 +231,30 @@ public final class Battles {
         Species user = byPlayer ? b.mine() : b.foe;
         Species target = byPlayer ? b.foe : b.mine();
         String head = user.title + ": " + m.name();
-        if (RNG.nextInt(100) >= m.accuracy()) { b.log.add(head + " — мимо!"); return; }
+        if (RNG.nextInt(100) >= m.accuracy()) { b.log.add(head + " — мимо!"); b.event("miss", byPlayer, m.element().ordinal(), false); return; }
         if (m.heal() > 0) {
-            if (byPlayer) b.hp[b.active] = Math.min(user.hp, b.hp[b.active] + m.heal());
-            else b.foeHp = Math.min(user.hp, b.foeHp + m.heal());
+            if (byPlayer) b.hp[b.active] = Math.min(b.member().maxHp(), b.hp[b.active] + m.heal());
+            else b.foeHp = Math.min(b.foeMax(), b.foeHp + m.heal());
             b.log.add(head + " — лечение +" + m.heal());
+            b.event("heal", byPlayer, m.element().ordinal(), true);
             particles(p, byPlayer ? b.partner : b.wild, ParticleTypes.HEART);
             return;
         }
         double mult = m.element().against(target.element);
-        int damage = (int) Math.round(m.power() * mult * (0.85 + RNG.nextDouble() * 0.15));
+        int damage = (int) Math.round(m.power() * TeamState.Member.power(byPlayer ? b.member().level : b.foeLevel) * mult * (0.85 + RNG.nextDouble() * 0.15));
         if (byPlayer) b.foeHp = Math.max(0, b.foeHp - damage);
         else b.hp[b.active] = Math.max(0, b.hp[b.active] - damage);
         b.log.add(head + " — " + damage + (mult > 1 ? " (сильно!)" : mult < 1 ? " (слабо)" : ""));
+        b.event("attack", byPlayer, m.element().ordinal(), true);
+        trail(p, byPlayer ? b.partner : b.wild, byPlayer ? b.wild : b.partner, ParticleTypes.CLOUD);
         particles(p, byPlayer ? b.wild : b.partner, switch (m.element()) {
             case FIRE -> ParticleTypes.FLAME;
             case WATER -> ParticleTypes.SPLASH;
             case GRASS -> ParticleTypes.HAPPY_VILLAGER;
             case ELECTRIC -> ParticleTypes.ELECTRIC_SPARK;
             case NORMAL -> ParticleTypes.CRIT;
+            case ICE -> ParticleTypes.SNOWFLAKE;
+            case ROCK -> ParticleTypes.POOF;
         });
         sound(p, SoundEvents.ENTITY_PLAYER_ATTACK_STRONG);
     }
@@ -224,11 +267,22 @@ public final class Battles {
         if (at != null) p.getServerWorld().spawnParticles(effect, at.getX(), at.getY() + 0.7, at.getZ(), 25, 0.3, 0.3, 0.3, 0.05);
     }
 
+    private static void trail(ServerPlayerEntity p, CloudmonEntity from, CloudmonEntity to, ParticleEffect effect) {
+        if (from == null || to == null) return;
+        for (int i = 1; i < 10; i++) {
+            double t = i / 10.0;
+            p.getServerWorld().spawnParticles(effect, from.getX() + (to.getX() - from.getX()) * t,
+                from.getY() + 0.7 + (to.getY() - from.getY()) * t, from.getZ() + (to.getZ() - from.getZ()) * t,
+                1, 0.02, 0.02, 0.02, 0.0);
+        }
+    }
+
     private static void end(ServerPlayerEntity p, boolean resummon) {
         Battle b = ACTIVE.get(p.getUuid());
         if (b == null) return;
         boolean wasOut = b.wasOut;
         drop(p.getUuid());
+        Menus.sync(p);
         if (resummon && wasOut) Companions.summon(p);
     }
 

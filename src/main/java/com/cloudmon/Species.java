@@ -15,7 +15,19 @@ public enum Species {
         new Move("Цветение", GRASS, 0, 100, 30), new Move("Бодание", NORMAL, 20, 95, 0)),
     BLITZ("blitz", "Блиц", ELECTRIC, 90, 80,
         new Move("Разряд", ELECTRIC, 24, 95, 0), new Move("Молния", ELECTRIC, 36, 70, 0),
-        new Move("Царапка", NORMAL, 18, 100, 0), new Move("Быстрый прыжок", NORMAL, 22, 90, 0));
+        new Move("Царапка", NORMAL, 18, 100, 0), new Move("Быстрый прыжок", NORMAL, 22, 90, 0)),
+    UGOLEK("ugolek", "Уголёк", FIRE, 95, 65,
+        new Move("Уголёк-бросок", FIRE, 23, 95, 0), new Move("Вспышка", FIRE, 33, 75, 0),
+        new Move("Теплый сон", FIRE, 0, 100, 22), new Move("Толчок", NORMAL, 19, 100, 0)),
+    BUL("bul", "Буль", WATER, 110, 50,
+        new Move("Плевок водой", WATER, 24, 95, 0), new Move("Ливень", WATER, 32, 80, 0),
+        new Move("Прыжок", NORMAL, 20, 95, 0), new Move("Кваканье", NORMAL, 16, 100, 0)),
+    SNEZHIK("snezhik", "Снежик", ICE, 105, 55,
+        new Move("Снежок", ICE, 23, 100, 0), new Move("Метель", ICE, 34, 75, 0),
+        new Move("Ледяной клюв", ICE, 27, 90, 0), new Move("Шлепок", NORMAL, 18, 100, 0)),
+    KAMNYUK("kamnyuk", "Камнюк", ROCK, 135, 25,
+        new Move("Камнепад", ROCK, 33, 80, 0), new Move("Каменный кулак", ROCK, 26, 95, 0),
+        new Move("Отдых", ROCK, 0, 100, 30), new Move("Таран", NORMAL, 22, 90, 0));
 
     public final String id, title;
     public final Element element;

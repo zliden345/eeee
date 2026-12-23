@@ -21,9 +21,9 @@ public final class Companions {
 
     public static void summon(ServerPlayerEntity p) {
         recall(p.getUuid());
-        List<Species> team = TeamState.get(p.server).team(p.getUuid());
+        List<TeamState.Member> team = TeamState.get(p.server).team(p.getUuid());
         if (team.isEmpty()) { Chat.say(p, "Сначала выберите клаудмона (клавиша G).", Formatting.GOLD); return; }
-        CloudmonEntity e = CloudmonMod.TYPES.get(team.get(0)).create(p.getServerWorld(), SpawnReason.COMMAND);
+        CloudmonEntity e = CloudmonMod.TYPES.get(team.get(0).species).create(p.getServerWorld(), SpawnReason.COMMAND);
         if (e == null) return;
         e.partner = true;
         e.refreshPositionAndAngles(p.getX() + 1, p.getY(), p.getZ() + 1, p.getYaw(), 0);

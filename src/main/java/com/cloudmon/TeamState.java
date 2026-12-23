@@ -8,34 +8,75 @@ import java.util.*;
 
 /** Команды игроков. Первый в списке идёт в бой. */
 public class TeamState extends PersistentState {
-    private final Map<UUID, List<Species>> teams = new HashMap<>();
+    public static final class Member {
+        public final Species species;
+        public int level, xp;
+
+        public Member(Species species, int level) { this.species = species; this.level = level; }
+        public int maxHp() { return maxHp(species, level); }
+        public static int maxHp(Species s, int level) { return (int) Math.round(s.hp * power(level)); }
+        /** Множитель силы: +4% за уровень. */
+        public static double power(int level) { return 1.0 + (level - 5) * 0.04; }
+        public int needXp() { return level * 10; }
+
+        /** Возвращает true, если уровень вырос. */
+        public boolean addXp(int amount) {
+            boolean up = false;
+            xp += amount;
+            while (level < 50 && xp >= needXp()) { xp -= needXp(); level++; up = true; }
+            return up;
+        }
+    }
+
+    private final Map<UUID, List<Member>> teams = new HashMap<>();
     private static final Type<TeamState> TYPE = new Type<>(TeamState::new, TeamState::fromNbt, null);
 
     public static TeamState get(MinecraftServer server) {
         return server.getOverworld().getPersistentStateManager().getOrCreate(TYPE, "cloudmon_teams");
     }
 
-    public List<Species> team(UUID id) {
+    public List<Member> team(UUID id) {
         return teams.computeIfAbsent(id, k -> new ArrayList<>());
+    }
+
+    public static NbtList write(List<Member> team) {
+        NbtList list = new NbtList();
+        for (Member m : team) {
+            NbtCompound c = new NbtCompound();
+            c.putString("id", m.species.id);
+            c.putInt("level", m.level);
+            c.putInt("xp", m.xp);
+            list.add(c);
+        }
+        return list;
+    }
+
+    public static List<Member> read(NbtList list) {
+        List<Member> team = new ArrayList<>();
+        for (int i = 0; i < list.size(); i++) {
+            // Сохранения версии 0.2 хранили только названия.
+            if (list.getHeldType() == NbtElement.STRING_TYPE) {
+                team.add(new Member(Species.byId(list.getString(i)), 5));
+                continue;
+            }
+            NbtCompound c = list.getCompound(i);
+            Member m = new Member(Species.byId(c.getString("id")), c.getInt("level"));
+            m.xp = c.getInt("xp");
+            team.add(m);
+        }
+        return team;
     }
 
     private static TeamState fromNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup lookup) {
         TeamState state = new TeamState();
-        for (String key : nbt.getKeys()) {
-            List<Species> team = state.team(UUID.fromString(key));
-            NbtList list = nbt.getList(key, NbtElement.STRING_TYPE);
-            for (int i = 0; i < list.size(); i++) team.add(Species.byId(list.getString(i)));
-        }
+        for (String key : nbt.getKeys())
+            if (nbt.get(key) instanceof NbtList list) state.teams.put(UUID.fromString(key), read(list));
         return state;
     }
 
     @Override
     public NbtCompound writeNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup lookup) {
-        teams.forEach((id, team) -> {
-            NbtList list = new NbtList();
-            team.forEach(s -> list.add(NbtString.of(s.id)));
-            nbt.put(id.toString(), list);
-        });
+        teams.forEach((id, team) -> nbt.put(id.toString(), write(team)));
         return nbt;
     }
 }

@@ -3,7 +3,7 @@ package com.cloudmon.client;
 import com.cloudmon.Species;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtList;
+import com.cloudmon.TeamState;
 import net.minecraft.text.Text;
 import java.util.*;
 
@@ -11,15 +11,16 @@ import java.util.*;
 class TeamScreen extends BaseScreen {
     private final boolean starter, out;
     private final List<Species> list = new ArrayList<>();
+    private final List<TeamState.Member> members = new ArrayList<>();
 
     TeamScreen(NbtCompound data) {
         super("Клаудмоны");
         starter = data.getString("screen").equals("starter");
         out = data.getBoolean("out");
-        if (starter) list.addAll(List.of(Species.values()));
+        if (starter) list.addAll(List.of(Species.values()).subList(0, 4));
         else {
-            NbtList ids = data.getList("team", 8);
-            for (int i = 0; i < ids.size(); i++) list.add(Species.byId(ids.getString(i)));
+            members.addAll(TeamState.read((net.minecraft.nbt.NbtList) data.get("team")));
+            members.forEach(m -> list.add(m.species));
         }
     }
 
@@ -51,7 +52,12 @@ class TeamScreen extends BaseScreen {
             width / 2, height / 2 - 108, 0xFFFFFF);
         for (int i = 0; i < list.size(); i++) {
             Species s = list.get(i);
-            ctx.drawCenteredTextWithShadow(textRenderer, s.title, cardX(i) + 50, cardY(i) + 4, color(s.element));
+            if (!starter) {
+                TeamState.Member m = members.get(i);
+                ctx.fill(cardX(i) + 4, cardY(i) + 68, cardX(i) + 96, cardY(i) + 70, 0xFF000000);
+                ctx.fill(cardX(i) + 4, cardY(i) + 68, cardX(i) + 4 + 92 * m.xp / m.needXp(), cardY(i) + 70, 0xFF55CCFF);
+            }
+            ctx.drawCenteredTextWithShadow(textRenderer, starter ? s.title : s.title + " · ур. " + members.get(i).level, cardX(i) + 50, cardY(i) + 4, color(s.element));
             preview(ctx, s, cardX(i) + 5, cardY(i) + 14, 90, 54, 30, mx, my);
         }
     }

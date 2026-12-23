@@ -38,6 +38,7 @@ public class CloudmonMod implements ModInitializer {
             (payload, context) -> Menus.handle(context.player(), payload.type(), payload.arg()));
 
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
+            Menus.sync(handler.player);
             if (TeamState.get(server).team(handler.player.getUuid()).isEmpty())
                 Chat.say(handler.player, "Нажмите G, чтобы выбрать своего первого клаудмона!", Formatting.GOLD);
         });
@@ -78,7 +79,7 @@ public class CloudmonMod implements ModInitializer {
             .add(EntityAttributes.MAX_HEALTH, 20).add(EntityAttributes.MOVEMENT_SPEED, 0.25));
         SpawnRestriction.register(type, SpawnLocationTypes.ON_GROUND, Heightmap.Type.MOTION_BLOCKING_NO_LEAVES,
             (t, world, reason, pos, random) -> world.getBaseLightLevel(pos, 0) > 8);
-        BiomeModifications.addSpawn(BiomeSelectors.foundInOverworld(), SpawnGroup.CREATURE, type, 6, 1, 2);
+        BiomeModifications.addSpawn(BiomeSelectors.foundInOverworld(), SpawnGroup.CREATURE, type, 4, 1, 2);
     }
 
     private static void commands() {

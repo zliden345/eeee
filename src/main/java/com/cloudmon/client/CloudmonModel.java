@@ -24,8 +24,12 @@ public class CloudmonModel extends EntityModel<LivingEntityRenderState> {
             case AKVAN -> akvan(root);
             case MUSTAFRA -> mustafra(root);
             case BLITZ -> blitz(root);
+            case UGOLEK -> ugolek(root);
+            case BUL -> bul(root);
+            case SNEZHIK -> snezhik(root);
+            case KAMNYUK -> kamnyuk(root);
         }
-        return TexturedModelData.of(data, 128, 128);
+        return TexturedModelData.of(data, 128, 160);
     }
 
     @Override
@@ -248,5 +252,139 @@ public class CloudmonModel extends EntityModel<LivingEntityRenderState> {
             .uv(32, 96).cuboid(-1.1f, -4, 2.9f, 2.2f, 1, 2.2f)
             .uv(96, 0).cuboid(-1, -8, 2, 2, 2, 2)
             .uv(32, 0).cuboid(-1, -9, 0, 2, 2, 3), ModelTransform.pivot(0, 15, 5));
+    }
+
+    private static void ugolek(ModelPartData root) {
+        root.addChild("body", ModelPartBuilder.create()
+            .uv(96, 128).cuboid(-3, 14, -4, 6, 5, 9)
+            .uv(64, 0).cuboid(-2, 18, -3, 4, 1.5f, 7)
+            .uv(64, 0).cuboid(-1, 13, -2, 2, 1, 2)
+            .uv(96, 0).cuboid(-0.75f, 11.5f, -1.5f, 1.5f, 1.5f, 1)
+            .uv(64, 0).cuboid(-1, 13, 2, 2, 1, 2)
+            .uv(96, 0).cuboid(-0.5f, 12, 2.5f, 1, 1, 1), ModelTransform.NONE);
+        root.addChild("head", ModelPartBuilder.create()
+            .uv(96, 128).cuboid(-3.5f, 10, -9, 7, 6, 5)
+            .uv(64, 0).cuboid(-2.5f, 13.5f, -10, 5, 2.5f, 1)
+            .uv(0, 64).cuboid(-0.5f, 13.5f, -10.2f, 1, 1, 0.4f)
+            .uv(64, 0).cuboid(-3, 7, -7, 2, 3, 2)
+            .uv(64, 0).cuboid(1, 7, -7, 2, 3, 2)
+            .uv(96, 0).cuboid(-2.5f, 5.5f, -6.5f, 1, 1.5f, 1)
+            .uv(96, 0).cuboid(1.5f, 5.5f, -6.5f, 1, 1.5f, 1)
+            .uv(96, 96).cuboid(-3, 11, -9.4f, 2, 3, 0.6f)
+            .uv(0, 64).cuboid(-2.25f, 11.5f, -9.700000000000001f, 1.25f, 2.5f, 0.4f)
+            .uv(96, 96).cuboid(-2.4f, 11.7f, -9.9f, 0.6f, 0.6f, 0.3f)
+            .uv(96, 96).cuboid(1, 11, -9.4f, 2, 3, 0.6f)
+            .uv(0, 64).cuboid(1.0f, 11.5f, -9.700000000000001f, 1.25f, 2.5f, 0.4f)
+            .uv(96, 96).cuboid(1.6f, 11.7f, -9.9f, 0.6f, 0.6f, 0.3f), ModelTransform.NONE);
+        root.addChild("leg0", ModelPartBuilder.create()
+            .uv(96, 128).cuboid(-1.0f, 0, -1.0f, 2, 5, 2), ModelTransform.pivot(-3, 19, -2.5f));
+        root.addChild("leg1", ModelPartBuilder.create()
+            .uv(96, 128).cuboid(-1.0f, 0, -1.0f, 2, 5, 2), ModelTransform.pivot(-3, 19, 4));
+        root.addChild("leg2", ModelPartBuilder.create()
+            .uv(96, 128).cuboid(-1.0f, 0, -1.0f, 2, 5, 2), ModelTransform.pivot(3, 19, -2.5f));
+        root.addChild("leg3", ModelPartBuilder.create()
+            .uv(96, 128).cuboid(-1.0f, 0, -1.0f, 2, 5, 2), ModelTransform.pivot(3, 19, 4));
+        root.addChild("tail", ModelPartBuilder.create()
+            .uv(96, 128).cuboid(-1, -1, 0, 2, 2, 5)
+            .uv(64, 0).cuboid(-2, -4, 4, 4, 4, 3)
+            .uv(96, 0).cuboid(-1, -6, 4.5f, 2, 2, 2)
+            .uv(96, 0).cuboid(-1, -3, 6.5f, 2, 2, 1), ModelTransform.pivot(0, 16, 5));
+    }
+
+    private static void bul(ModelPartData root) {
+        root.addChild("body", ModelPartBuilder.create()
+            .uv(64, 128).cuboid(-4.5f, 15, -4, 9, 6, 8)
+            .uv(32, 0).cuboid(-3.5f, 17, -4.6f, 7, 4, 1)
+            .uv(64, 32).cuboid(-3, 14, 0, 2, 1, 2)
+            .uv(64, 32).cuboid(1, 14, 2, 2, 1, 2), ModelTransform.NONE);
+        root.addChild("head", ModelPartBuilder.create()
+            .uv(64, 128).cuboid(-4.5f, 11, -7, 9, 5, 6)
+            .uv(64, 128).cuboid(-4, 8, -6, 3.5f, 3, 3)
+            .uv(64, 128).cuboid(0.5f, 8, -6, 3.5f, 3, 3)
+            .uv(32, 64).cuboid(-3.5f, 14, -7.3f, 7, 0.8f, 0.4f)
+            .uv(64, 64).cuboid(-4.3f, 12.8f, -7.2f, 1.5f, 1, 0.4f)
+            .uv(64, 64).cuboid(2.8f, 12.8f, -7.2f, 1.5f, 1, 0.4f)
+            .uv(96, 96).cuboid(-3.3f, 8.5f, -6.4f, 2, 3, 0.6f)
+            .uv(0, 64).cuboid(-2.55f, 9.0f, -6.7f, 1.25f, 2.5f, 0.4f)
+            .uv(96, 96).cuboid(-2.6999999999999997f, 9.2f, -6.9f, 0.6f, 0.6f, 0.3f)
+            .uv(96, 96).cuboid(1.3f, 8.5f, -6.4f, 2, 3, 0.6f)
+            .uv(0, 64).cuboid(1.3f, 9.0f, -6.7f, 1.25f, 2.5f, 0.4f)
+            .uv(96, 96).cuboid(1.9f, 9.2f, -6.9f, 0.6f, 0.6f, 0.3f), ModelTransform.NONE);
+        root.addChild("leg0", ModelPartBuilder.create()
+            .uv(64, 32).cuboid(-1.5f, 0, -1.5f, 3, 3, 3), ModelTransform.pivot(-3, 21, -2.5f));
+        root.addChild("leg1", ModelPartBuilder.create()
+            .uv(64, 32).cuboid(-1.5f, 0, -1.5f, 3, 3, 3), ModelTransform.pivot(-3, 21, 4));
+        root.addChild("leg2", ModelPartBuilder.create()
+            .uv(64, 32).cuboid(-1.5f, 0, -1.5f, 3, 3, 3), ModelTransform.pivot(3, 21, -2.5f));
+        root.addChild("leg3", ModelPartBuilder.create()
+            .uv(64, 32).cuboid(-1.5f, 0, -1.5f, 3, 3, 3), ModelTransform.pivot(3, 21, 4));
+        root.addChild("tail", ModelPartBuilder.create()
+            .uv(64, 128).cuboid(-1, -1, 0, 2, 2, 1), ModelTransform.pivot(0, 18, 4));
+    }
+
+    private static void snezhik(ModelPartData root) {
+        root.addChild("body", ModelPartBuilder.create()
+            .uv(64, 96).cuboid(-4, 12, -3, 8, 9, 7)
+            .uv(32, 0).cuboid(-3, 13, -3.8f, 6, 8, 1)
+            .uv(64, 96).cuboid(-5.5f, 13, -1, 1.5f, 6, 3)
+            .uv(64, 96).cuboid(4, 13, -1, 1.5f, 6, 3)
+            .uv(0, 0).cuboid(-4.2f, 11.5f, -3.6f, 8.4f, 1.5f, 8)
+            .uv(0, 0).cuboid(1, 13, -4.4f, 2, 4, 0.8f), ModelTransform.NONE);
+        root.addChild("head", ModelPartBuilder.create()
+            .uv(64, 96).cuboid(-4, 4, -5, 8, 8, 7)
+            .uv(32, 0).cuboid(-3.5f, 6, -5.6f, 7, 5, 1)
+            .uv(64, 0).cuboid(-1.5f, 9, -7.5f, 3, 1.5f, 2)
+            .uv(32, 32).cuboid(-1, 1.5f, -2, 2, 3, 2)
+            .uv(32, 0).cuboid(-0.5f, 0, -1.5f, 1, 2, 1)
+            .uv(64, 64).cuboid(-3.5f, 9.5f, -5.9f, 1.5f, 1, 0.4f)
+            .uv(64, 64).cuboid(2, 9.5f, -5.9f, 1.5f, 1, 0.4f)
+            .uv(96, 96).cuboid(-2.8f, 6.3f, -5.9f, 2, 3, 0.6f)
+            .uv(0, 64).cuboid(-2.05f, 6.8f, -6.2f, 1.25f, 2.5f, 0.4f)
+            .uv(96, 96).cuboid(-2.1999999999999997f, 7.0f, -6.4f, 0.6f, 0.6f, 0.3f)
+            .uv(96, 96).cuboid(0.8f, 6.3f, -5.9f, 2, 3, 0.6f)
+            .uv(0, 64).cuboid(0.8f, 6.8f, -6.2f, 1.25f, 2.5f, 0.4f)
+            .uv(96, 96).cuboid(1.4f, 7.0f, -6.4f, 0.6f, 0.6f, 0.3f), ModelTransform.NONE);
+        root.addChild("leg0", ModelPartBuilder.create()
+            .uv(64, 0).cuboid(-1.5f, 0, -1.5f, 3, 2, 3), ModelTransform.pivot(-3, 22, -2.5f));
+        root.addChild("leg1", ModelPartBuilder.create()
+            .uv(64, 0).cuboid(-1.5f, 0, -1.5f, 3, 2, 3), ModelTransform.pivot(-3, 22, 4));
+        root.addChild("leg2", ModelPartBuilder.create()
+            .uv(64, 0).cuboid(-1.5f, 0, -1.5f, 3, 2, 3), ModelTransform.pivot(3, 22, -2.5f));
+        root.addChild("leg3", ModelPartBuilder.create()
+            .uv(64, 0).cuboid(-1.5f, 0, -1.5f, 3, 2, 3), ModelTransform.pivot(3, 22, 4));
+        root.addChild("tail", ModelPartBuilder.create()
+            .uv(64, 96).cuboid(-2, -1, 0, 4, 2, 3), ModelTransform.pivot(0, 19, 4));
+    }
+
+    private static void kamnyuk(ModelPartData root) {
+        root.addChild("body", ModelPartBuilder.create()
+            .uv(0, 128).cuboid(-4.5f, 11, -4, 9, 8, 9)
+            .uv(32, 128).cuboid(-3.5f, 8, -3, 7, 3, 7)
+            .uv(0, 128).cuboid(-2, 6, -1, 4, 2, 4)
+            .uv(96, 32).cuboid(-1, 5.5f, 0, 3, 0.8f, 2)
+            .uv(32, 128).cuboid(-5.5f, 12, -1, 1, 4, 4)
+            .uv(32, 128).cuboid(4.5f, 13, 0, 1, 4, 3), ModelTransform.NONE);
+        root.addChild("head", ModelPartBuilder.create()
+            .uv(0, 128).cuboid(-3.5f, 10, -9, 7, 6, 5)
+            .uv(32, 128).cuboid(-4, 9, -9.5f, 8, 2, 3)
+            .uv(96, 64).cuboid(-1, 14, -9.3f, 2, 0.6f, 0.4f)
+            .uv(32, 128).cuboid(-1, 7, -7, 2, 2, 2)
+            .uv(96, 96).cuboid(-2.8f, 11.3f, -9.4f, 2, 3, 0.6f)
+            .uv(0, 64).cuboid(-2.05f, 11.8f, -9.700000000000001f, 1.25f, 2.5f, 0.4f)
+            .uv(96, 96).cuboid(-2.1999999999999997f, 12.0f, -9.9f, 0.6f, 0.6f, 0.3f)
+            .uv(96, 96).cuboid(0.8f, 11.3f, -9.4f, 2, 3, 0.6f)
+            .uv(0, 64).cuboid(0.8f, 11.8f, -9.700000000000001f, 1.25f, 2.5f, 0.4f)
+            .uv(96, 96).cuboid(1.4f, 12.0f, -9.9f, 0.6f, 0.6f, 0.3f), ModelTransform.NONE);
+        root.addChild("leg0", ModelPartBuilder.create()
+            .uv(32, 128).cuboid(-2.0f, 0, -2.0f, 4, 5, 4), ModelTransform.pivot(-3, 19, -2.5f));
+        root.addChild("leg1", ModelPartBuilder.create()
+            .uv(32, 128).cuboid(-2.0f, 0, -2.0f, 4, 5, 4), ModelTransform.pivot(-3, 19, 4));
+        root.addChild("leg2", ModelPartBuilder.create()
+            .uv(32, 128).cuboid(-2.0f, 0, -2.0f, 4, 5, 4), ModelTransform.pivot(3, 19, -2.5f));
+        root.addChild("leg3", ModelPartBuilder.create()
+            .uv(32, 128).cuboid(-2.0f, 0, -2.0f, 4, 5, 4), ModelTransform.pivot(3, 19, 4));
+        root.addChild("tail", ModelPartBuilder.create()
+            .uv(32, 128).cuboid(-1.5f, -1, 0, 3, 3, 3)
+            .uv(0, 128).cuboid(-2, -2, 3, 4, 4, 3), ModelTransform.pivot(0, 16, 5));
     }
 }

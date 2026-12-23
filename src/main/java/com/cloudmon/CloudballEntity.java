@@ -22,6 +22,13 @@ public class CloudballEntity extends ThrownItemEntity {
     protected Item getDefaultItem() { return CloudmonMod.CLOUDBALL; }
 
     @Override
+    public void tick() {
+        super.tick();
+        if (getWorld() instanceof ServerWorld world)
+            world.spawnParticles(net.minecraft.particle.ParticleTypes.CLOUD, getX(), getY(), getZ(), 2, 0.05, 0.05, 0.05, 0.0);
+    }
+
+    @Override
     protected void onCollision(HitResult hit) {
         super.onCollision(hit);
         if (!(getWorld() instanceof ServerWorld world)) return;
