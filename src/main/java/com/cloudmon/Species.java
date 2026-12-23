@@ -34,7 +34,20 @@ public enum Species {
     ROK("rok", "Рок", KAMNYUK, 185, 40, new Move("Рог-таран", ROCK, 44, 80, 0)),
     AISPIN("aispin", "Айспин", SNEZHIK, 150, 60, new Move("Ледяная буря", ICE, 42, 85, 0)),
     FAIKOAL("faikoal", "Файкоал", UGOLEK, 135, 80, new Move("Огненный вихрь", FIRE, 42, 85, 0)),
-    BIGBUL("bigbul", "Бигбул", MUSTAFRA, 180, 45, new Move("Ярость чащи", GRASS, 43, 85, 0));
+    BIGBUL("bigbul", "Бигбул", MUSTAFRA, 180, 45, new Move("Ярость чащи", GRASS, 43, 85, 0)),
+    FIREWOLF("firewolf", "Файервулф", FIREROD, 175, 80, new Move("Волчье пламя", FIRE, 40, 90, 0)),
+    FITFOT("fitfot", "Фит-Фот", FIGHT, 125, 55,
+        new Move("Хук", FIGHT, 26, 95, 0), new Move("Мощный апперкот", FIGHT, 35, 75, 0),
+        new Move("Водяной кулак", WATER, 28, 90, 0), new Move("Брызги", WATER, 20, 100, 0)),
+    TURTOL("turtol", "Туртол", GRASS, 130, 30,
+        new Move("Лиана", GRASS, 25, 95, 0), new Move("Семенная бомба", GRASS, 33, 80, 0),
+        new Move("Панцирный отдых", GRASS, 0, 100, 28), new Move("Удар панцирем", NORMAL, 22, 95, 0)),
+    NIGHT("night", "Найт", DARK, 100, 75,
+        new Move("Теневые когти", DARK, 27, 95, 0), new Move("Жуткая улыбка", DARK, 21, 100, 0),
+        new Move("Ночной кошмар", DARK, 36, 75, 0), new Move("Укус", NORMAL, 22, 95, 0)),
+    ELEKTRO("elektro", "Электро", ELECTRIC, 105, 90,
+        new Move("Искровой пинок", ELECTRIC, 27, 95, 0), new Move("Гром-прыжок", ELECTRIC, 36, 75, 0),
+        new Move("Двойной удар", FIGHT, 26, 90, 0), new Move("Апперкот лапой", FIGHT, 31, 80, 0));
 
     public final String id, title;
     public final Element element;
@@ -61,7 +74,22 @@ public enum Species {
         return null;
     }
 
-    public double scale() { return base == null ? 1.0 : 1.35; }
+    public double scale() { return this == FIREWOLF ? 1.7 : base == null ? 1.0 : 1.35; }
+    public int evolveLevel() { return this == FIREROD ? 21 : 16; }
+    public boolean rideable() { return this == FIREWOLF; }
+    public Move secondMove() { return this == FIREWOLF ? new Move("Огненный кинжал", FIRE, 48, 80, 0) : null; }
+
+    public Element secondary() {
+        return switch (this) { case FITFOT -> WATER; case ELEKTRO -> FIGHT; default -> null; };
+    }
+
+    public String types() {
+        return element.title() + (secondary() == null ? "" : " / " + secondary().title());
+    }
+
+    public double weakness(Element attack) {
+        return attack.against(element) * (secondary() == null ? 1.0 : attack.against(secondary()));
+    }
 
     public static Species byId(String id) {
         for (Species s : values()) if (s.id.equals(id)) return s;

@@ -12,20 +12,27 @@ public class TeamState extends PersistentState {
         public Species species;
         public int level, xp;
         /** -2: ждёт выбора новой атаки, -1: без замены, 0..3: заменённая атака. */
-        public int slot = -1;
+        public int slot = -1, slot2 = -1;
+        public boolean pending() { return slot == -2 || slot2 == -2; }
         public boolean fainted;
+        /** Сколько здоровья не хватает. Лечится только медицинской установкой. */
+        public int damage;
+
+        public int hp() { return fainted ? 0 : Math.max(1, maxHp() - damage); }
 
         public List<Move> moves() {
             List<Move> list = new ArrayList<>(species.moves);
             if (slot >= 0 && species.newMove != null) list.set(slot, species.newMove);
+            if (slot2 >= 0 && species.secondMove() != null) list.set(slot2, species.secondMove());
             return list;
         }
 
         public boolean evolve() {
             Species next = species.evolution();
-            if (next == null || level < 16) return false;
+            if (next == null || level < species.evolveLevel()) return false;
             species = next;
             slot = -2;
+            if (next.secondMove() != null) slot2 = -2;
             return true;
         }
 
@@ -46,6 +53,12 @@ public class TeamState extends PersistentState {
     }
 
     private final Map<UUID, List<Member>> teams = new HashMap<>();
+    private final Map<UUID, List<Member>> boxes = new HashMap<>();
+
+    public List<Member> pc(UUID id) {
+        return boxes.computeIfAbsent(id, k -> new ArrayList<>());
+    }
+
     private static final Type<TeamState> TYPE = new Type<>(TeamState::new, TeamState::fromNbt, null);
 
     public static TeamState get(MinecraftServer server) {
@@ -64,7 +77,9 @@ public class TeamState extends PersistentState {
             c.putInt("level", m.level);
             c.putInt("xp", m.xp);
             c.putInt("slot", m.slot);
+            c.putInt("slot2", m.slot2);
             c.putBoolean("fainted", m.fainted);
+            c.putInt("damage", m.damage);
             list.add(c);
         }
         return list;
@@ -83,6 +98,8 @@ public class TeamState extends PersistentState {
             m.xp = c.getInt("xp");
             if (c.contains("slot")) m.slot = c.getInt("slot");
             m.fainted = c.getBoolean("fainted");
+            if (c.contains("slot2")) m.slot2 = c.getInt("slot2");
+            m.damage = c.getInt("damage");
             team.add(m);
         }
         return team;
@@ -91,13 +108,17 @@ public class TeamState extends PersistentState {
     private static TeamState fromNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup lookup) {
         TeamState state = new TeamState();
         for (String key : nbt.getKeys())
-            if (nbt.get(key) instanceof NbtList list) state.teams.put(UUID.fromString(key), read(list));
+            if (nbt.get(key) instanceof NbtList list) {
+                boolean pc = key.startsWith("pc_");
+                (pc ? state.boxes : state.teams).put(UUID.fromString(pc ? key.substring(3) : key), read(list));
+            }
         return state;
     }
 
     @Override
     public NbtCompound writeNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup lookup) {
         teams.forEach((id, team) -> nbt.put(id.toString(), write(team)));
+        boxes.forEach((id, box) -> nbt.put("pc_" + id, write(box)));
         return nbt;
     }
 }

@@ -1,0 +1,1 @@
+{"parent": "minecraft:block/cube_bottom_top", "textures": {"top": "cloudmon:block/pc_side", "side": "cloudmon:block/pc_front", "bottom": "minecraft:block/iron_block"}}

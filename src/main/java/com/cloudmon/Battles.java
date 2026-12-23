@@ -51,7 +51,7 @@ public final class Battles {
         Battle b = new Battle();
         b.wild = wild;
         b.team = team;
-        b.hp = team.stream().mapToInt(m -> m.fainted ? 0 : m.maxHp()).toArray();
+        b.hp = team.stream().mapToInt(TeamState.Member::hp).toArray();
         while (b.active < team.size() && b.hp[b.active] <= 0) b.active++;
         if (b.active >= team.size()) {
             Chat.say(p, "Все клаудмоны без сил. Нужна медицинская установка.", Formatting.RED);
@@ -90,11 +90,14 @@ public final class Battles {
     public static void send(ServerPlayerEntity p) {
         Battle b = ACTIVE.get(p.getUuid());
         if (b == null) return;
-        for (int i = 0; i < b.team.size(); i++)
-            if (b.hp[i] <= 0) b.team.get(i).fainted = true;
+        for (int i = 0; i < b.team.size(); i++) {
+            TeamState.Member m = b.team.get(i);
+            m.damage = m.maxHp() - b.hp[i];
+            if (b.hp[i] <= 0) m.fainted = true;
+        }
         TeamState.get(p.server).markDirty();
         NbtCompound data = new NbtCompound();
-        data.putBoolean("learn", b.over && b.team.stream().anyMatch(m -> m.slot == -2));
+        data.putBoolean("learn", b.over && b.team.stream().anyMatch(TeamState.Member::pending));
         data.putString("screen", "battle");
         data.put("team", TeamState.write(b.team));
         data.put("events", b.events);
@@ -169,18 +172,26 @@ public final class Battles {
     private static void catchAttempt(ServerPlayerEntity p, Battle b) {
         b.turn();
         TeamState state = TeamState.get(p.server);
-        if (b.team.size() >= 6) { b.log.add("Команда полна (6)."); send(p); return; }
+        boolean full = b.team.size() >= 6;
+        if (full && state.pc(p.getUuid()).size() >= 120) { b.log.add("Команда и ПК заполнены."); send(p); return; }
         particles(p, b.wild, ParticleTypes.CLOUD);
         double chance = 0.2 + 0.7 * (1.0 - (double) b.foeHp / b.foeMax());
         boolean ok = RNG.nextDouble() < chance;
         b.event("ball", true, 0, ok);
         if (ok) {
             reward(p, b, b.foeLevel * 4);
-            b.team.add(new TeamState.Member(b.foe, b.foeLevel));
+            TeamState.Member caught = new TeamState.Member(b.foe, b.foeLevel);
+            caught.damage = caught.maxHp() - b.foeHp;
+            if (full) {
+                state.pc(p.getUuid()).add(caught);
+                b.log.add(b.foe.title + " пойман и отправлен в ПК!");
+            } else {
+                b.team.add(caught);
+                b.hp = Arrays.copyOf(b.hp, b.team.size());
+                b.hp[b.hp.length - 1] = b.foeHp;
+                b.log.add(b.foe.title + " пойман!");
+            }
             state.markDirty();
-            b.hp = Arrays.copyOf(b.hp, b.team.size());
-            b.hp[b.hp.length - 1] = b.foeHp;
-            b.log.add(b.foe.title + " пойман!");
             sound(p, SoundEvents.ENTITY_PLAYER_LEVELUP);
             b.wild.discard();
             b.over = true;
@@ -255,7 +266,7 @@ public final class Battles {
             particles(p, byPlayer ? b.partner : b.wild, ParticleTypes.HEART);
             return;
         }
-        double mult = m.element().against(target.element);
+        double mult = target.weakness(m.element());
         int damage = (int) Math.round(m.power() * TeamState.Member.power(byPlayer ? b.member().level : b.foeLevel) * mult * (0.85 + RNG.nextDouble() * 0.15));
         if (byPlayer) b.foeHp = Math.max(0, b.foeHp - damage);
         else b.hp[b.active] = Math.max(0, b.hp[b.active] - damage);
@@ -270,6 +281,8 @@ public final class Battles {
             case NORMAL -> ParticleTypes.CRIT;
             case ICE -> ParticleTypes.SNOWFLAKE;
             case ROCK -> ParticleTypes.POOF;
+            case FIGHT -> ParticleTypes.EXPLOSION;
+            case DARK -> ParticleTypes.SMOKE;
         });
         sound(p, SoundEvents.ENTITY_PLAYER_ATTACK_STRONG);
     }

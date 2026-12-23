@@ -1,6 +1,9 @@
 package com.cloudmon;
 
 import net.minecraft.entity.EntityType;
+import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.attribute.EntityAttributes;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.entity.ai.goal.*;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.mob.PathAwareEntity;
@@ -38,10 +41,39 @@ public class CloudmonEntity extends PathAwareEntity {
     protected ActionResult interactMob(PlayerEntity player, Hand hand) {
         if (player.getStackInHand(hand).isOf(CloudmonMod.CLOUDBALL)) return ActionResult.PASS;
         if (hand == Hand.MAIN_HAND && player instanceof ServerPlayerEntity p) {
-            if (partner) Menus.open(p);
+            if (partner) {
+                if (Companions.owns(p, this)) {
+                    if (p.isSneaking() && species().rideable()) Companions.ride(p);
+                    else Menus.stats(p);
+                }
+            }
             else if (!inBattle) Chat.say(p, "Наведите прицел на него и нажмите R, чтобы начать бой.", net.minecraft.util.Formatting.GRAY);
         }
         return ActionResult.SUCCESS;
+    }
+
+    @Override
+    public LivingEntity getControllingPassenger() {
+        return getFirstPassenger() instanceof PlayerEntity player && species().rideable()
+            ? player : super.getControllingPassenger();
+    }
+
+    @Override
+    protected void tickControlled(PlayerEntity rider, Vec3d input) {
+        super.tickControlled(rider, input);
+        setRotation(rider.getYaw(), rider.getPitch() * 0.5f);
+        prevYaw = bodyYaw = headYaw = getYaw();
+    }
+
+    @Override
+    protected Vec3d getControlledMovementInput(PlayerEntity rider, Vec3d input) {
+        float forward = rider.forwardSpeed > 0 ? rider.forwardSpeed : rider.forwardSpeed * 0.3f;
+        return new Vec3d(rider.sidewaysSpeed * 0.5f, 0, forward);
+    }
+
+    @Override
+    protected float getSaddledSpeed(PlayerEntity rider) {
+        return (float) getAttributeValue(EntityAttributes.MOVEMENT_SPEED) * 1.3f;
     }
 
     @Override

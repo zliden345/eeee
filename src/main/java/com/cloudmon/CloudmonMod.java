@@ -30,6 +30,7 @@ public class CloudmonMod implements ModInitializer {
 
     public static Item CLOUDBALL;
     public static Item HEALER;
+    public static Item PC;
     public static EntityType<CloudballEntity> BALL_TYPE;
 
     @Override
@@ -37,6 +38,7 @@ public class CloudmonMod implements ModInitializer {
         for (Species s : Species.values()) register(s);
         registerBall();
         registerHealer();
+        registerPc();
 
         PayloadTypeRegistry.playS2C().register(Net.State.ID, Net.State.CODEC);
         PayloadTypeRegistry.playC2S().register(Net.Action.ID, Net.Action.CODEC);
@@ -74,6 +76,17 @@ public class CloudmonMod implements ModInitializer {
         ItemGroupEvents.modifyEntriesEvent(ItemGroups.FUNCTIONAL).register(entries -> entries.add(HEALER));
     }
 
+    private static void registerPc() {
+        Identifier id = Identifier.of(ID, "pc");
+        RegistryKey<Block> blockKey = RegistryKey.of(RegistryKeys.BLOCK, id);
+        Block block = Registry.register(Registries.BLOCK, blockKey,
+            new PcBlock(AbstractBlock.Settings.create().registryKey(blockKey).strength(1.5f)));
+        RegistryKey<Item> itemKey = RegistryKey.of(RegistryKeys.ITEM, id);
+        PC = Registry.register(Registries.ITEM, itemKey,
+            new BlockItem(block, new Item.Settings().registryKey(itemKey).useBlockPrefixedTranslationKey()));
+        ItemGroupEvents.modifyEntriesEvent(ItemGroups.FUNCTIONAL).register(entries -> entries.add(PC));
+    }
+
     private static void registerBall() {
         RegistryKey<Item> itemKey = RegistryKey.of(RegistryKeys.ITEM, Identifier.of(ID, "cloudball"));
         CLOUDBALL = Registry.register(Registries.ITEM, itemKey,
@@ -93,7 +106,7 @@ public class CloudmonMod implements ModInitializer {
         Registry.register(Registries.ENTITY_TYPE, key, type);
         TYPES.put(s, type);
         FabricDefaultAttributeRegistry.register(type, MobEntity.createMobAttributes()
-            .add(EntityAttributes.MAX_HEALTH, 20).add(EntityAttributes.MOVEMENT_SPEED, 0.25).add(EntityAttributes.SCALE, s.scale()));
+            .add(EntityAttributes.MAX_HEALTH, 20).add(EntityAttributes.MOVEMENT_SPEED, 0.25).add(EntityAttributes.SCALE, s.scale()).add(EntityAttributes.STEP_HEIGHT, s.rideable() ? 1.1 : 0.6));
         SpawnRestriction.register(type, SpawnLocationTypes.ON_GROUND, Heightmap.Type.MOTION_BLOCKING_NO_LEAVES,
             (t, world, reason, pos, random) -> world.getBaseLightLevel(pos, 0) > 8);
         if (s.base == null) BiomeModifications.addSpawn(BiomeSelectors.foundInOverworld(), SpawnGroup.CREATURE, type, 4, 1, 2);

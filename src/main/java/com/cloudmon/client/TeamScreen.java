@@ -54,6 +54,7 @@ class TeamScreen extends BaseScreen {
             Species s = list.get(i);
             if (!starter) {
                 TeamState.Member m = members.get(i);
+                ctx.drawTextWithShadow(textRenderer, "HP " + m.hp() + "/" + m.maxHp(), cardX(i) + 4, cardY(i) + 58, 0xAAFFAA);
                 ctx.fill(cardX(i) + 4, cardY(i) + 68, cardX(i) + 96, cardY(i) + 70, 0xFF000000);
                 ctx.fill(cardX(i) + 4, cardY(i) + 68, cardX(i) + 4 + 92 * m.xp / m.needXp(), cardY(i) + 70, 0xFF55CCFF);
             }

@@ -22,6 +22,15 @@ public final class Companions {
 
     private static final Map<CloudmonEntity, Integer> APPEARING = new HashMap<>();
 
+    public static boolean owns(ServerPlayerEntity p, CloudmonEntity e) { return OUT.get(p.getUuid()) == e; }
+
+    public static void ride(ServerPlayerEntity p) {
+        CloudmonEntity e = OUT.get(p.getUuid());
+        if (e == null || !e.species().rideable() || e.distanceTo(p) > 8) return;
+        e.getNavigation().stop();
+        p.startRiding(e);
+    }
+
     public static void toggle(ServerPlayerEntity p) {
         if (Battles.busy(p.getUuid())) return;
         CloudmonEntity target = lookTarget(p);
@@ -117,6 +126,7 @@ public final class Companions {
             CloudmonEntity e = OUT.get(id);
             ServerPlayerEntity p = server.getPlayerManager().getPlayer(id);
             if (p == null || e.isRemoved() || p.getWorld() != e.getWorld()) { recall(id); continue; }
+            if (e.hasPassengers()) continue;
             double distance = e.distanceTo(p);
             if (distance > 14) e.refreshPositionAndAngles(p.getX(), p.getY(), p.getZ(), p.getYaw(), 0);
             else if (distance > 3) e.getNavigation().startMovingTo(p, 1.3);

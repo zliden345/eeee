@@ -43,6 +43,8 @@ public class CloudmonClient implements ClientModInitializer {
                 case "hud" -> TeamHud.team = TeamState.read((net.minecraft.nbt.NbtList) data.get("team"));
                 case "battle" -> context.client().setScreen(new BattleScreen(data));
                 case "learn" -> context.client().setScreen(new LearnScreen(data));
+                case "pc" -> context.client().setScreen(new PcScreen(data));
+                case "stats" -> context.client().setScreen(new StatsScreen(data));
                 case "close" -> context.client().setScreen(null);
                 default -> context.client().setScreen(new TeamScreen(data));
             }

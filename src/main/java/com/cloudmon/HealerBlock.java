@@ -23,7 +23,8 @@ public class HealerBlock extends Block {
         if (player instanceof ServerPlayerEntity p && world instanceof ServerWorld server) {
             if (Battles.busy(p.getUuid())) return ActionResult.SUCCESS;
             TeamState teams = TeamState.get(p.server);
-            teams.team(p.getUuid()).forEach(m -> m.fainted = false);
+            teams.pc(p.getUuid()).forEach(m -> { m.fainted = false; m.damage = 0; });
+            teams.team(p.getUuid()).forEach(m -> { m.fainted = false; m.damage = 0; });
             teams.markDirty();
             Menus.sync(p);
             server.spawnParticles(ParticleTypes.HEART, pos.getX() + 0.5, pos.getY() + 1.3, pos.getZ() + 0.5, 12, 0.4, 0.3, 0.4, 0);
