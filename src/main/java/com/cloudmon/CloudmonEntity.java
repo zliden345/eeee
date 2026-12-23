@@ -27,15 +27,19 @@ public class CloudmonEntity extends PathAwareEntity {
     @Override
     protected void initGoals() {
         goalSelector.add(0, new SwimGoal(this));
-        goalSelector.add(1, new WanderAroundFarGoal(this, 0.8));
+        goalSelector.add(1, new WanderAroundFarGoal(this, 0.8) {
+            @Override public boolean canStart() { return !partner && super.canStart(); }
+        });
         goalSelector.add(2, new LookAtEntityGoal(this, PlayerEntity.class, 8f));
         goalSelector.add(3, new LookAroundGoal(this));
     }
 
     @Override
     protected ActionResult interactMob(PlayerEntity player, Hand hand) {
-        if (hand == Hand.MAIN_HAND && player instanceof ServerPlayerEntity p && !partner && !inBattle) {
-            Battles.start(p, this);
+        if (player.getStackInHand(hand).isOf(CloudmonMod.CLOUDBALL)) return ActionResult.PASS;
+        if (hand == Hand.MAIN_HAND && player instanceof ServerPlayerEntity p) {
+            if (partner) Menus.open(p);
+            else if (!inBattle) Battles.start(p, this);
         }
         return ActionResult.SUCCESS;
     }

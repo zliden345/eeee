@@ -1,1 +1,3 @@
-{"entity.cloudmon.firerod":"Файерод","entity.cloudmon.akvan":"Акван","entity.cloudmon.mustafra":"Мустафра","entity.cloudmon.blitz":"Блиц"}
+{"entity.cloudmon.firerod":"Файерод","entity.cloudmon.akvan":"Акван","entity.cloudmon.mustafra":"Мустафра","entity.cloudmon.blitz":"Блиц",
+"entity.cloudmon.cloudball":"Клаудбол","item.cloudmon.cloudball":"Клаудбол",
+"category.cloudmon":"Клаудмоны","key.cloudmon.summon":"Призвать / отозвать клаудмона","key.cloudmon.menu":"Меню клаудмонов"}
