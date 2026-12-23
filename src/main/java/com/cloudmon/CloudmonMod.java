@@ -1,6 +1,10 @@
 package com.cloudmon;
 
 import net.fabricmc.api.ModInitializer;
+import com.mojang.brigadier.arguments.IntegerArgumentType;
+import net.minecraft.block.AbstractBlock;
+import net.minecraft.block.Block;
+import net.minecraft.item.BlockItem;
 import net.fabricmc.fabric.api.biome.v1.*;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.lifecycle.v1.*;
@@ -25,12 +29,14 @@ public class CloudmonMod implements ModInitializer {
     public static final Map<Species, EntityType<CloudmonEntity>> TYPES = new EnumMap<>(Species.class);
 
     public static Item CLOUDBALL;
+    public static Item HEALER;
     public static EntityType<CloudballEntity> BALL_TYPE;
 
     @Override
     public void onInitialize() {
         for (Species s : Species.values()) register(s);
         registerBall();
+        registerHealer();
 
         PayloadTypeRegistry.playS2C().register(Net.State.ID, Net.State.CODEC);
         PayloadTypeRegistry.playC2S().register(Net.Action.ID, Net.Action.CODEC);
@@ -57,6 +63,17 @@ public class CloudmonMod implements ModInitializer {
         commands();
     }
 
+    private static void registerHealer() {
+        Identifier id = Identifier.of(ID, "healer");
+        RegistryKey<Block> blockKey = RegistryKey.of(RegistryKeys.BLOCK, id);
+        Block block = Registry.register(Registries.BLOCK, blockKey,
+            new HealerBlock(AbstractBlock.Settings.create().registryKey(blockKey).strength(1.5f)));
+        RegistryKey<Item> itemKey = RegistryKey.of(RegistryKeys.ITEM, id);
+        HEALER = Registry.register(Registries.ITEM, itemKey,
+            new BlockItem(block, new Item.Settings().registryKey(itemKey).useBlockPrefixedTranslationKey()));
+        ItemGroupEvents.modifyEntriesEvent(ItemGroups.FUNCTIONAL).register(entries -> entries.add(HEALER));
+    }
+
     private static void registerBall() {
         RegistryKey<Item> itemKey = RegistryKey.of(RegistryKeys.ITEM, Identifier.of(ID, "cloudball"));
         CLOUDBALL = Registry.register(Registries.ITEM, itemKey,
@@ -76,10 +93,10 @@ public class CloudmonMod implements ModInitializer {
         Registry.register(Registries.ENTITY_TYPE, key, type);
         TYPES.put(s, type);
         FabricDefaultAttributeRegistry.register(type, MobEntity.createMobAttributes()
-            .add(EntityAttributes.MAX_HEALTH, 20).add(EntityAttributes.MOVEMENT_SPEED, 0.25));
+            .add(EntityAttributes.MAX_HEALTH, 20).add(EntityAttributes.MOVEMENT_SPEED, 0.25).add(EntityAttributes.SCALE, s.scale()));
         SpawnRestriction.register(type, SpawnLocationTypes.ON_GROUND, Heightmap.Type.MOTION_BLOCKING_NO_LEAVES,
             (t, world, reason, pos, random) -> world.getBaseLightLevel(pos, 0) > 8);
-        BiomeModifications.addSpawn(BiomeSelectors.foundInOverworld(), SpawnGroup.CREATURE, type, 4, 1, 2);
+        if (s.base == null) BiomeModifications.addSpawn(BiomeSelectors.foundInOverworld(), SpawnGroup.CREATURE, type, 4, 1, 2);
     }
 
     private static void commands() {
@@ -95,7 +112,21 @@ public class CloudmonMod implements ModInitializer {
                     return 1;
                 }));
             }
-            dispatcher.register(literal("cm").then(spawn));
+            var level = literal("level").requires(src -> src.hasPermissionLevel(2))
+                .then(argument("n", IntegerArgumentType.integer(1, 50)).executes(c -> {
+                    ServerPlayerEntity p = c.getSource().getPlayerOrThrow();
+                    TeamState state = TeamState.get(p.server);
+                    List<TeamState.Member> team = state.team(p.getUuid());
+                    if (team.isEmpty() || Battles.busy(p.getUuid())) return 0;
+                    team.get(0).level = IntegerArgumentType.getInteger(c, "n");
+                    team.get(0).evolve();
+                    state.markDirty();
+                    Companions.recall(p.getUuid());
+                    Menus.sync(p);
+                    Menus.open(p);
+                    return 1;
+                }));
+            dispatcher.register(literal("cm").then(spawn).then(level));
         });
     }
 }

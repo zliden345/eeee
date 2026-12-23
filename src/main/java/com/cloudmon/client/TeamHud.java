@@ -28,7 +28,7 @@ final class TeamHud {
                 k -> CloudmonMod.TYPES.get(k).create(client.world, SpawnReason.LOAD));
             if (e != null) InventoryScreen.drawEntity(ctx, 7, y, 37, y + 28, 15, 0.0625f, 60, y + 14, e);
             ctx.drawTextWithShadow(client.textRenderer, m.species.title, 40, y + 4, 0xFFFFFF);
-            ctx.drawTextWithShadow(client.textRenderer, "Ур. " + m.level, 40, y + 14, 0xBBDDFF);
+            ctx.drawTextWithShadow(client.textRenderer, m.fainted ? "Без сил" : "Ур. " + m.level, 40, y + 14, m.fainted ? 0xFF5555 : 0xBBDDFF);
             ctx.fill(40, y + 24, 100, y + 26, 0xFF000000);
             ctx.fill(40, y + 24, 40 + 60 * m.xp / m.needXp(), y + 26, 0xFF55CCFF);
         }

@@ -36,6 +36,7 @@ public class CloudballEntity extends ThrownItemEntity {
         if (hit instanceof EntityHitResult e && e.getEntity() instanceof CloudmonEntity mon
                 && !mon.partner && getOwner() instanceof ServerPlayerEntity p) {
             used = Battles.ballHit(p, mon);
+            if (!used) Chat.say(p, "Сначала начните бой: прицел на клаудмона и R.", net.minecraft.util.Formatting.GRAY);
         }
         boolean creative = getOwner() instanceof ServerPlayerEntity p && p.isCreative();
         if (!used && !creative) dropStack(world, new ItemStack(CloudmonMod.CLOUDBALL));

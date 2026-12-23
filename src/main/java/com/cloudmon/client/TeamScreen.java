@@ -57,7 +57,7 @@ class TeamScreen extends BaseScreen {
                 ctx.fill(cardX(i) + 4, cardY(i) + 68, cardX(i) + 96, cardY(i) + 70, 0xFF000000);
                 ctx.fill(cardX(i) + 4, cardY(i) + 68, cardX(i) + 4 + 92 * m.xp / m.needXp(), cardY(i) + 70, 0xFF55CCFF);
             }
-            ctx.drawCenteredTextWithShadow(textRenderer, starter ? s.title : s.title + " · ур. " + members.get(i).level, cardX(i) + 50, cardY(i) + 4, color(s.element));
+            ctx.drawCenteredTextWithShadow(textRenderer, starter ? s.title : s.title + " · ур. " + members.get(i).level + (members.get(i).fainted ? " ✖" : ""), cardX(i) + 50, cardY(i) + 4, color(s.element));
             preview(ctx, s, cardX(i) + 5, cardY(i) + 14, 90, 54, 30, mx, my);
         }
     }

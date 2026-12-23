@@ -27,17 +27,41 @@ public enum Species {
         new Move("Ледяной клюв", ICE, 27, 90, 0), new Move("Шлепок", NORMAL, 18, 100, 0)),
     KAMNYUK("kamnyuk", "Камнюк", ROCK, 135, 25,
         new Move("Камнепад", ROCK, 33, 80, 0), new Move("Каменный кулак", ROCK, 26, 95, 0),
-        new Move("Отдых", ROCK, 0, 100, 30), new Move("Таран", NORMAL, 22, 90, 0));
+        new Move("Отдых", ROCK, 0, 100, 30), new Move("Таран", NORMAL, 22, 90, 0)),
+    AKVARIO("akvario", "Акварио", AKVAN, 160, 55, new Move("Цунами", WATER, 44, 80, 0)),
+    BULKON("bulkon", "Булькон", BUL, 145, 75, new Move("Водный сюрикен", WATER, 40, 92, 0)),
+    LIGHTBLITZ("lightblitz", "Лайтблиц", BLITZ, 130, 95, new Move("Громовой рывок", ELECTRIC, 42, 85, 0)),
+    ROK("rok", "Рок", KAMNYUK, 185, 40, new Move("Рог-таран", ROCK, 44, 80, 0)),
+    AISPIN("aispin", "Айспин", SNEZHIK, 150, 60, new Move("Ледяная буря", ICE, 42, 85, 0)),
+    FAIKOAL("faikoal", "Файкоал", UGOLEK, 135, 80, new Move("Огненный вихрь", FIRE, 42, 85, 0)),
+    BIGBUL("bigbul", "Бигбул", MUSTAFRA, 180, 45, new Move("Ярость чащи", GRASS, 43, 85, 0));
 
     public final String id, title;
     public final Element element;
     public final int hp, speed;
     public final List<Move> moves;
+    /** Новая атака эволюции и форма, из которой она получается. */
+    public final Move newMove;
+    public final Species base;
 
     Species(String id, String title, Element element, int hp, int speed, Move... moves) {
         this.id = id; this.title = title; this.element = element;
         this.hp = hp; this.speed = speed; this.moves = List.of(moves);
+        this.newMove = null; this.base = null;
     }
+
+    Species(String id, String title, Species base, int hp, int speed, Move newMove) {
+        this.id = id; this.title = title; this.element = base.element;
+        this.hp = hp; this.speed = speed; this.moves = base.moves;
+        this.newMove = newMove; this.base = base;
+    }
+
+    public Species evolution() {
+        for (Species s : values()) if (s.base == this) return s;
+        return null;
+    }
+
+    public double scale() { return base == null ? 1.0 : 1.35; }
 
     public static Species byId(String id) {
         for (Species s : values()) if (s.id.equals(id)) return s;

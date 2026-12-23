@@ -11,6 +11,15 @@ public final class Menus {
     public static void open(ServerPlayerEntity p) {
         if (Battles.busy(p.getUuid())) { Battles.send(p); return; }
         List<TeamState.Member> team = TeamState.get(p.server).team(p.getUuid());
+        for (int i = 0; i < team.size(); i++) {
+            if (team.get(i).slot != -2) continue;
+            NbtCompound learn = new NbtCompound();
+            learn.putString("screen", "learn");
+            learn.put("team", TeamState.write(team));
+            learn.putInt("index", i);
+            ServerPlayNetworking.send(p, new Net.State(learn));
+            return;
+        }
         NbtCompound data = new NbtCompound();
         data.putString("screen", team.isEmpty() ? "starter" : "team");
         data.put("team", TeamState.write(team));
@@ -39,6 +48,7 @@ public final class Menus {
                 sync(p);
                 state.markDirty();
                 p.getInventory().offerOrDrop(new ItemStack(CloudmonMod.CLOUDBALL, 10));
+                p.getInventory().offerOrDrop(new ItemStack(CloudmonMod.HEALER));
                 Chat.say(p, "Выбран " + team.get(0).species.title + "! R — призвать, G — меню.", Formatting.GREEN);
                 Companions.summon(p);
                 open(p);
@@ -49,6 +59,14 @@ public final class Menus {
                 sync(p);
                 state.markDirty();
                 if (Companions.isOut(p.getUuid())) Companions.summon(p);
+                open(p);
+            }
+            case "learn" -> {
+                int i = arg / 10, slot = arg % 10;
+                if (i < 0 || i >= team.size() || team.get(i).slot != -2) return;
+                team.get(i).slot = slot >= 0 && slot < 4 ? slot : -1;
+                state.markDirty();
+                sync(p);
                 open(p);
             }
             case "move" -> Battles.move(p, arg);

@@ -39,7 +39,7 @@ public class CloudmonEntity extends PathAwareEntity {
         if (player.getStackInHand(hand).isOf(CloudmonMod.CLOUDBALL)) return ActionResult.PASS;
         if (hand == Hand.MAIN_HAND && player instanceof ServerPlayerEntity p) {
             if (partner) Menus.open(p);
-            else if (!inBattle) Battles.start(p, this);
+            else if (!inBattle) Chat.say(p, "Наведите прицел на него и нажмите R, чтобы начать бой.", net.minecraft.util.Formatting.GRAY);
         }
         return ActionResult.SUCCESS;
     }

@@ -16,7 +16,7 @@ class BattleScreen extends BaseScreen {
     private final int[] hp;
     private final int active, foeHp, foeLevel, balls, startMy, startFoe;
     private final Species foe;
-    private final boolean over;
+    private final boolean over, learn;
     private final String[] log;
     private final NbtList events;
     private final long opened = Util.getMeasuringTimeMs();
@@ -35,6 +35,7 @@ class BattleScreen extends BaseScreen {
         events = data.getList("events", 10);
         balls = data.getInt("balls");
         over = data.getBoolean("over");
+        learn = data.getBoolean("learn");
         log = data.getString("log").split("\n");
     }
 
@@ -54,12 +55,15 @@ class BattleScreen extends BaseScreen {
         usable.clear();
         int x = left(), y = top();
         if (over) {
-            usable.add(addDrawableChild(ButtonWidget.builder(Text.literal("Закрыть"), b -> close())
+            usable.add(addDrawableChild(ButtonWidget.builder(Text.literal("Закрыть"), b -> {
+                close();
+                if (learn) net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(new Net.Action("menu", 0));
+            })
                 .dimensions(width / 2 - 60, y + 160, 120, 20).build()));
         } else {
-            Species mine = team.get(active).species;
+            List<Move> moves = team.get(active).moves();
             for (int i = 0; i < 4; i++) {
-                Move m = mine.moves.get(i);
+                Move m = moves.get(i);
                 String info = m.heal() > 0 ? " +" + m.heal() + " HP" : " " + m.power() + " · " + m.accuracy() + "%";
                 var b = button(Text.literal(m.name() + info), x + (i % 2) * 161, y + 138 + (i / 2) * 22, 159, "move", i);
                 if (hp[active] > 0) usable.add(b); else b.active = false;
